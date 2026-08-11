@@ -1,0 +1,70 @@
+name: Semver Tag Align
+description: Fail CI when package.json version does not match the release git tag (and optional CHANGELOG heading)
+author: semver-tag-align
+
+inputs:
+  root:
+    description: Package root containing package.json
+    required: false
+    default: ${{ github.workspace }}
+  tag:
+    description: Release tag to compare (v-prefix ok). Defaults to GITHUB_REF_NAME on tag pushes.
+    required: false
+    default: ""
+  changelog:
+    description: Path to CHANGELOG.md (relative to root or absolute)
+    required: false
+    default: ""
+  require_changelog:
+    description: When true, fail if CHANGELOG is missing or has no matching ## version heading
+    required: false
+    default: "false"
+  no_changelog:
+    description: When true, skip CHANGELOG checks entirely
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Install semver-tag-align
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci
+        npm run build
+
+    - name: Run semver-tag-align
+      shell: bash
+      working-directory: ${{ inputs.root }}
+      env:
+        INPUT_TAG: ${{ inputs.tag }}
+        INPUT_CHANGELOG: ${{ inputs.changelog }}
+        INPUT_REQUIRE_CHANGELOG: ${{ inputs.require_changelog }}
+        INPUT_NO_CHANGELOG: ${{ inputs.no_changelog }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        ARGS=(--root "$(pwd)")
+        if [ -n "${INPUT_TAG}" ]; then
+          ARGS+=(--tag "${INPUT_TAG}")
+        fi
+        if [ -n "${INPUT_CHANGELOG}" ]; then
+          ARGS+=(--changelog "${INPUT_CHANGELOG}")
+        fi
+        if [ "${INPUT_REQUIRE_CHANGELOG}" = "true" ]; then
+          ARGS+=(--require-changelog)
+        fi
+        if [ "${INPUT_NO_CHANGELOG}" = "true" ]; then
+          ARGS+=(--no-changelog)
+        fi
+        node "${ACTION_PATH}/dist/cli.js" "${ARGS[@]}"
+
+branding:
+  icon: tag
+  color: blue

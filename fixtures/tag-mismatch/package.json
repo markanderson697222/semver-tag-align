@@ -1,0 +1,6 @@
+{
+  "name": "fixture-tag-mismatch",
+  "version": "2.0.0",
+  "private": true,
+  "description": "package.json version deliberately mismatches the release tag"
+}

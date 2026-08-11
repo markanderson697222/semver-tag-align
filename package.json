@@ -1,0 +1,51 @@
+{
+  "name": "semver-tag-align",
+  "version": "0.1.0",
+  "description": "Check that package.json version matches the release git tag and optional CHANGELOG heading.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "semver-tag-align": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-tests/tests/*.test.js",
+    "start": "node dist/cli.js"
+  },
+  "keywords": [
+    "semver",
+    "git",
+    "tag",
+    "changelog",
+    "release",
+    "ci",
+    "cli"
+  ],
+  "author": "semver-tag-align contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/markanderson697222/semver-tag-align"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
